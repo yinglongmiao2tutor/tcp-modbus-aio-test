@@ -146,9 +146,9 @@ class TCPModbusClient:
 
     async def _ping_loop_task(self) -> None:
         while True:
-            self.logger.debug(f"[{self}][_ping_loop_task] pinging {self.host}")
+            self.logger.debug(f"[TCPModbusClient][_ping_loop_task] pinging {self.host}")
             ping_result = await ping_ip(self.host, timeout=self.ping_timeout)
-            self.logger.debug(f"[{self}][_ping_loop_task] ping result: {ping_result}")
+            self.logger.debug(f"[TCPModbusClient][_ping_loop_task] ping result: {ping_result}")
             if ping_result is not None:
                 self._last_ping_latency = ping_result
                 self._last_ping_timestamp = time.perf_counter()
@@ -156,7 +156,7 @@ class TCPModbusClient:
             if self.logger is not None:
                 self.logger.debug(f"[{self}][_ping_loop_task] ping ping ping")
 
-            self.logger.debug(f"[{self}][_ping_loop_task] setting first ping event")
+            self.logger.debug(f"[TCPModbusClient][_ping_loop_task] setting first ping event")
             self._first_ping_event.set()
             await asyncio.sleep(self.PING_LOOP_PERIOD)
 
@@ -395,15 +395,15 @@ class TCPModbusClient:
         Returns True if the device is pingable, False if not.
         Will wait for the first ping to be received (or timeout) before returning.
         """
-        self.logger.debug(f"[{self}][is_pingable] checking pingability")
+        self.logger.debug("[TCPModbusClient][is_pingable] checking pingability")
         if self._ping_loop is None:
             raise RuntimeError("Cannot check pingability on closed TCPModbusClient")
 
-        self.logger.debug(f"[{self}][is_pingable] waiting for first ping event")
+        self.logger.debug("[TCPModbusClient][is_pingable] waiting for first ping event")
         if not self._first_ping_event.is_set():
             await self._first_ping_event.wait()
 
-        self.logger.debug(f"[{self}][is_pingable] first ping event set, checking timestamp")
+        self.logger.debug("[TCPModbusClient][is_pingable] first ping event set, checking timestamp")
 
         # each failed ping takes 1 second. Tolerate 1 failed ping.
         return (
